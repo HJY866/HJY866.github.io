@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="description" content="拆开猫头鹰送来的圣诞请柬，走进艾尔温的圣诞大礼堂、星轨藏书阁和炉火休息室。"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Aerwyn · 魔法学院的平安夜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151a25;color:#fff6de;font-family:"Songti SC",STSong,serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#veil,.ui,#loader{position:fixed;inset:0;pointer-events:none}#veil{background:radial-gradient(ellipse at center,transparent 55%,#1b11122b 100%);mix-blend-mode:multiply}.ui{transition:opacity .8s;background:linear-gradient(#0a0d1f63,transparent 18%,transparent 77%,#080d1b9c);text-shadow:0 1px 8px #090812}body.idle .ui{opacity:0}body.idle canvas{cursor:none}header,nav,footer,.row,button{display:flex;align-items:center}header,footer{justify-content:space-between;position:absolute;left:3%;right:3%}header{top:4%}footer{bottom:4%}b{font:normal clamp(19px,2vw,32px) Georgia;letter-spacing:.23em}small{display:block;letter-spacing:.46em;font-size:12px;margin-top:4px}.brand{gap:14px}.brand svg{width:44px;height:54px;filter:drop-shadow(0 1px 6px #39221490)}button{cursor:pointer;justify-content:center;color:inherit;font:inherit;pointer-events:auto;transition:.25s;text-shadow:inherit;letter-spacing:.12em;background:none;border:0;padding:0}button:hover,button:focus-visible{color:white;filter:drop-shadow(0 0 5px #ffda93)}.row{gap:10px}.round{height:42px;width:42px;border-radius:50%;border:1px solid #ffefc572;background:#25222c48;backdrop-filter:blur(12px)}.round:hover{background:#382d25aa}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}nav{position:absolute;left:50%;transform:translateX(-50%);gap:9px;border:1px solid #fff3db59;border-radius:30px;background:#13101c6e;backdrop-filter:blur(18px);padding:4px}nav button{border-radius:25px;font-size:15px;white-space:nowrap;padding:9px 19px}nav button.on{background:#fff1d8;color:#37291f;text-shadow:none}#tip{font-size:14px;letter-spacing:.08em}#loader{display:grid;place-content:center;background:radial-gradient(ellipse at top,#4e525f,#161b27);text-align:center;transition:opacity 1s}#loader span{font-size:14px;letter-spacing:.25em;margin-top:18px}#tip+.row{margin-left:auto}#zero{display:none}@media(max-width:1190px){#tip{display:none}#zero{display:none}nav{gap:1px}nav button{padding:8px 12px}}@media(max-width:853px){.brand svg{width:30px}.brand{gap:7px}footer{justify-content:center}footer .row{margin:auto}.row{gap:6px}.round{width:34px;height:34px}b{font-size:16px}small{font-size:10px}nav{bottom:55px}footer{bottom:max(18px,env(safe-area-inset-bottom))}header{top:max(12px,env(safe-area-inset-top))}}body.clean .ui{opacity:0;visibility:hidden}
+@media(max-width:460px){nav button{padding:8px 7px;font-size:14px}}@media(min-width:854px) and (max-width:1190px){footer{justify-content:flex-end}}
+#mail{position:fixed;top:calc(4% + 74px);right:3%;padding:7px 14px 7px 8px;gap:10px;border-radius:5px;color:#fff3d4;background:linear-gradient(105deg,#511727ee,#2e101af0);border:1px solid #e2bf7d;box-shadow:0 5px 22px #15060751,inset 0 0 0 3px #521f26,inset 0 0 0 4px #d3ad6844;text-shadow:0 1px 3px #321900;font-weight:600;font-size:15px;transition:.4s;z-index:1}
+#mail:hover{color:#fff6c9;transform:translateY(-3px)}
+.envelope{display:block;position:relative;width:44px;height:29px;background:linear-gradient(143deg,transparent 46%,#976927 48%,#f8deae 50%) left/51% 100% no-repeat,linear-gradient(-143deg,transparent 46%,#976927 48%,#f8deae 50%) right/51% 100% no-repeat,#ffeac0;box-shadow:0 2px 5px #2609148f;border:1px solid #b68c50;transform:rotate(-9deg);margin:3px 3px}
+.envelope i{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font:14px/16px Georgia;text-align:center;color:#ffe6aa;width:17px;height:17px;border-radius:50%;background:radial-gradient(#a9352d,#751514 60%,#c24836 75%);box-shadow:0 1px 4px #602300bb;animation:magic 3s ease-in-out infinite}
+@keyframes magic{50%{box-shadow:0 0 14px 4px #ffcb52}}
+body.clean #mail,body.idle.inside #mail{opacity:0;pointer-events:none}
+body.inside #views,body.inside #tip{display:none}
+body.inside footer{justify-content:flex-end}
+#roomLabel{position:absolute;left:50%;transform:translateX(-50%);font:500 19px 'Songti SC',serif;letter-spacing:.34em;white-space:nowrap}
+body:not(.inside) #roomLabel{display:none}
+#roomLabel:before,#roomLabel:after{content:'✧';font-size:14px;color:#ffdf99;margin:0 16px}
+#entry{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font-size:18px;letter-spacing:.28em;color:#fbe4b6;opacity:0;pointer-events:none;background:radial-gradient(ellipse,#432a20,#110d13 73%);transition:opacity .56s}
+#entry.busy{opacity:1;pointer-events:all}
+#invite{padding:0;background:none;border:none;width:min(635px,96vw,94vh);max-width:96vw;max-height:96dvh;overflow:auto;box-shadow:0 20px 88px #090209cc;scrollbar-width:none;color:#482312}
+#invite::backdrop{background:#0f0809a8;backdrop-filter:blur(6px)}
+#invite[open]{animation:unseal .67s cubic-bezier(.17,.85,.3,1)}
+@keyframes unseal{from{transform:perspective(1200px) rotateX(-28deg) scale(.58) translateY(14%);opacity:.3}}
+article{position:relative;isolation:isolate;text-align:center;padding:clamp(22px,4vh,38px) 5% 23px;background:radial-gradient(ellipse,#fff6df 15%,#f7e7c5 66%,#d9b67c);box-shadow:inset 0 0 24px #73421045}
+article:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.23;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 190 190' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h190v190H0z'/%3E%3C/svg%3E") 0 0/180px;mix-blend-mode:multiply}
+.double{pointer-events:none;position:absolute;inset:10px;border:1px solid #97591f;outline:1px solid #b69054;outline-offset:3px}
+#invite button{color:#6d1a19;text-shadow:none;font-weight:600}
+#dismiss{position:absolute;right:16px;top:13px;width:36px;height:36px;font:25px Georgia}
+#heading{font:600 clamp(13px,2vh,18px) Georgia;color:#782322;letter-spacing:.2em}
+.line{display:flex;align-items:center;justify-content:center;gap:15px;margin:5px auto 13px;font:italic clamp(14px,2.2vh,20px) Georgia;color:#82511b}
+.line:before,.line:after{content:'';height:1px;width:17%;background:#b78239}
+#invite h2{margin:0;font:italic clamp(23px,4.3vh,37px) 'Snell Roundhand','Apple Chancery',Georgia,serif}
+#invite p{margin:5px 0;font:italic clamp(15px,2.44vh,21px)/1.55 Georgia,serif}
+#invite section[lang=zh] p{font:clamp(14px,2.25vh,19px)/1.75 'Songti SC',serif}
+#invite section[lang=zh] h2{font:600 23px 'Songti SC',serif}
+#translate,#outside{margin:0 auto;padding:6px 10px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.route{font-size:14px;letter-spacing:.22em;margin:12px 0 0;color:#814626}
+.route:before,.route:after{content:' ✦ ';color:#a97728}
+.chart{position:relative;mix-blend-mode:multiply;padding-bottom:34px;margin:7px 0}
+#atlas{display:block;width:100%;height:auto}
+#dest{display:flex;position:absolute;inset:0}
+#dest button{width:33.333%;align-items:end;font-size:clamp(14px,2.25vh,18px);border-radius:45% 45% 6px 6px;padding:0 0 5px}
+#dest button:hover,#dest button:focus-visible{background:linear-gradient(transparent,#ce853234)}
+#dest button:hover span{transform:translateY(-3px);text-decoration:underline;text-underline-offset:5px}
+#outside{font-size:14px}
+@media(max-width:680px){#mail{font-size:14px;top:78px;padding:5px 9px;gap:5px}.envelope{width:34px;height:23px}#roomLabel{bottom:58px}#invite{width:95vw}#invite p{font-size:16px}article{padding-inline:6%}#dest button{letter-spacing:0}}
+@media(max-height:500px) and (orientation:landscape){#invite{width:min(94vw,770px)}article{display:grid;grid-template-columns:49% 49%;column-gap:2%;padding:20px 24px}#heading,.line,section,#translate{grid-column:1}#invite p{font-size:14px}.route{grid-column:2;grid-row:1}.chart{grid-column:2;grid-row:2/4;align-self:center}#outside{grid-column:2;grid-row:4}.line{margin:4px auto}#mail{top:65px}}
+
+#walk,#places{display:none}.inside #places{display:flex;gap:2px;bottom:0;align-items:center}.inside #walk{display:grid;place-items:center;pointer-events:auto;position:absolute;bottom:0;left:0;touch-action:none;width:80px;height:80px;border-radius:50%;border:1px solid #ffe9b499;background:radial-gradient(#23122266,#140f1799);box-shadow:inset 0 0 0 5px #21121833;cursor:move;user-select:none}
+#walk i{display:block;border-radius:50%;background:#e2c499;width:26px;height:26px;box-shadow:0 0 14px #ebba83a3;pointer-events:none}
+#places button{font-size:14px;padding:7px 14px}
+.inside #roomLabel{bottom:52px;letter-spacing:.14em;font-size:16px;text-shadow:0 1px 5px #000}
+#places span{position:absolute;white-space:nowrap;left:50%;transform:translateX(-50%);top:calc(100% + 4px);font-size:12px;letter-spacing:.08em}
+@media (max-width:853px){.inside #places{bottom:61px}.inside #roomLabel{bottom:110px}.inside footer .row{margin:0}.inside #walk{width:63px;height:63px}#places span{display:none}}
+@media(max-width:525px){.inside #places{bottom:82px}.inside #roomLabel{bottom:130px}}
+#gift[hidden],#mail[hidden]{display:none!important}#mail.target{display:flex!important;visibility:hidden!important}
+#gift{display:block;position:fixed;left:0;top:0;width:300px;height:180px;transform-origin:0 0;transition:none;z-index:3;overflow:visible;pointer-events:auto;filter:drop-shadow(0 9px 8px #210b1677)}
+#gift:disabled{pointer-events:none}#gift svg{width:100%;height:100%;stroke:none;stroke-width:1;transition:filter .38s}
+#gift.caught svg{filter:drop-shadow(0 0 22px #ffc466aa)}#gift.caught:hover svg{filter:drop-shadow(0 0 28px #ffd379)}
+#gift span{font:600 17px 'Songti SC',serif;position:absolute;white-space:nowrap;left:50%;top:113%;color:#fff4d5;background:#2e1310dc;border:1px solid #e6bd75;border-radius:30px;padding:10px 23px;transform:translateX(-50%) rotate(4deg);opacity:0;transition:opacity .24s}
+#gift.caught span{opacity:1;transition-delay:.59s}
+#gift i{opacity:0;position:absolute;font:30px Georgia;color:#fff8cd;text-shadow:0 0 16px #ffb022}
+#gift.caught i{animation:sparkle 1.73s ease infinite}
+#gift i:nth-of-type(1){left:-7%;top:8%}#gift i:nth-of-type(2){left:80%;top:-21%;animation-delay:.33s}#gift i:nth-of-type(3){left:105%;top:76%;animation-delay:.51s}#gift i:nth-of-type(4){left:6%;top:97%;animation-delay:.86s}
+@keyframes sparkle{50%{transform:rotate(50deg) scale(1.29);opacity:1}}
+#replay{font-size:14px;margin:13px auto 0;letter-spacing:.1em;text-decoration:underline;text-underline-offset:4px}
+body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.idle canvas{cursor:default}
+@media (max-height:500px) and (orientation:landscape){#replay{grid-column:1;grid-row:4;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){#gift.caught i,#invite[open],.envelope i{animation:none}}
+
+</style><body>
+<canvas id="world" aria-label="暮金学院 · 拖动环视，双指或滚轮缩放，双击复位"></canvas><div id="veil"></div>
+<div class="ui"><header><div class="row brand"><svg viewBox="0 0 48 58" style="stroke-width:1.2"><path d="M24 1v14M18 8h12M5 13l8 4 11-5 11 5 8-4v19Q42 46 24 56Q6 46 5 32Z M9 20l5 2 10-5 10 5 5-2v12Q38 44 24 51Q10 44 9 32Z"/><path d="M15 40l9-18 9 18m-18 0h6m6 0h6m-15-6h12M24 36v10M1 28l3 4m43-4-3 4"/></svg><div><b>AERWYN</b><small>魔法学院 · 暮金时刻</small></div></div>
+<div class="row"><button class="round" id="audio"></button><button class="round" id="pause"></button><button class="round" id="full"></button></div></header>
+<footer><div id="walk" aria-label="拖动摇杆行走"><i></i></div><nav id="places"><button id="spot0"></button><button id="spot1"></button><button id="spot2"></button><span>拖动环视 · WASD 或摇杆行走 · 滚轮变焦</span></nav><span id="roomLabel"></span><div id="tip">拖动环视　·　滚轮缩放　·　双击复位</div><button class="round" id="zero"></button><nav id="views"><button class="on">全景</button><button>钟楼</button><button>庭院</button><button>礼堂</button><button>门廊</button><button>雪顶</button></nav><div class="row"><button class="round" id="minus"></button><button class="round" id="reset"></button><button class="round" id="plus"></button><button class="round" id="hide"></button></div></footer></div>
+<button id="gift" hidden disabled aria-label="接过并拆开圣诞请柬" aria-haspopup="dialog">
+<svg class="paper" viewBox="0 0 300 180" aria-hidden="true">
+<defs>
+<linearGradient id="vellum" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#fff2c7"/><stop offset=".6" stop-color="#eed2a1"/><stop offset="1" stop-color="#c69d65"/></linearGradient>
+<radialGradient id="wax" cx=".4" cy=".37"><stop stop-color="#d44b33"/><stop offset=".68" stop-color="#84111d"/><stop offset=".8" stop-color="#df6548"/><stop offset="1" stop-color="#660916"/></radialGradient>
+<filter id="grain"><feTurbulence baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter>
+<pattern id="stamp" width="15" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 7.5 1 15 5 7.5 9Z" fill="none" stroke="#a66b30" stroke-width=".7"/></pattern>
+</defs>
+<rect width="300" height="180" fill="url(#vellum)" rx="5"/>
+<path d="M1 0 149 114 299 0M1 179 121 89H179L299 179" fill="#c29a65" stroke="#a4773e"/>
+<path d="M0 180 128 79 175 79 300 180" fill="url(#vellum)" stroke="#ac7b3d"/>
+<rect x="9" y="9" width="282" height="162" stroke="#ab793f" rx="2" fill="none"/>
+<rect x="15" y="158" width="270" height="10" fill="url(#stamp)"/>
+<path d="M0 0H300L163 106Q150 116 137 106Z" fill="url(#vellum)" stroke="#ac7840"/>
+<path d="M18 6H282L150 103Z M34 11H266L150 98Z" fill="none" stroke="#ab7532"/>
+<rect width="300" height="180" filter="url(#grain)" opacity=".18"/>
+<text x="151" y="39" text-anchor="middle" fill="#643018" font-family="Georgia" font-size="16" letter-spacing="5">AERWYN</text>
+<path d="M149 96 124 150 142 143 150 152 161 136 177 143 153 96" fill="#711523" stroke="#aa753a"/>
+<circle cx="150" cy="103" r="30" fill="#3d120d" opacity=".6"/><circle cx="150" cy="100" r="30" fill="url(#wax)"/>
+<path d="M137 89 144 92 150 88 156 92 163 89V102Q163 110 150 117Q137 111 137 102Z M143 107 150 94 157 107 M146 102H154" fill="none" stroke="#edc582" stroke-width="1.9"/>
+</svg><span>轻触拆开圣诞请柬</span><i>✦</i><i>✧</i><i>✦</i><i>✧</i></button>
+<button hidden id="mail" title="打开圣诞请柬" aria-haspopup="dialog"><span class="envelope"><i>✧</i></span><span id="mailTitle">圣诞请柬</span></button>
+<dialog id="invite" aria-labelledby="heading">
+<article>
+<div class="double"></div>
+<button id="dismiss" title="收起邀请函" aria-label="收起邀请函">×</button>
+<div id="heading">✧　 A E R W Y N 　✧</div>
+<div class="line"><span>Christmas Eve</span></div>
+<section lang="en"><h2>Dear Traveller,</h2>
+<p>The first snow has fallen over Aerwyn.<br>There is a seat waiting for you at our Christmas table.<br>Follow the light. We have been expecting you.</p></section>
+<section lang="zh" hidden><h2>亲爱的旅人，</h2>
+<p>艾尔温已经迎来了今年的第一场雪。<br>圣诞晚宴上，我们为你留了一个位置。<br>跟随灯火前来吧，我们一直在等你。</p></section>
+<button id="translate">读中文</button>
+<div class="route">选择你想前往的地方</div>
+<div class="chart">
+<img alt="" id="atlas" width="2172" height="724">
+<div id="dest"><button data-place="1"><span>圣诞大礼堂</span></button><button data-place="2"><span>星轨藏书阁</span></button><button data-place="3"><span>炉火休息室</span></button></div>
+</div>
+<button id="outside">返回学院庭院</button>
+<button id="replay">重看猫头鹰送信</button></article></dialog>
+<div id="entry" role="status"></div>
+<div id="loader"><b>AERWYN</b><span id="msg">正在点亮学院的灯火</span></div>
+<script src="three.min.js"></script><script src="winter.js"></script></body></html>
