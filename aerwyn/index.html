@@ -78,10 +78,67 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 @keyframes appear{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @keyframes crease{to{opacity:0}}
 }
+
+#wand{background:linear-gradient(145deg,#512e38da,#240f22b8);border-color:#edcc88;color:#ffdb8f;box-shadow:0 0 18px #eda54e4d}
+#wand svg{width:23px;height:23px}
+.inside #wand,.casting #wand,.casting footer,.casting #mail,#grimoire,.clean #grimoire{display:none}
+#spellbook{margin:auto;color:#ffeace;width:min(456px,94vw);max-height:93dvh;overflow:auto;padding:24px 31px 18px;background:radial-gradient(ellipse at 50% -35%,#674250,transparent 60%),linear-gradient(150deg,#291c2a,#16192a);border-radius:12px;border:1px solid #d4ac64;box-shadow:inset 0 0 0 6px #1c1521,inset 0 0 0 7px #987247a6,0 16px 76px #07051180;text-align:center}
+#spellbook::backdrop{background:#0b0b1a66;backdrop-filter:blur(5px)}
+#spellClose{position:absolute;right:12px;top:10px;width:40px;height:40px;font:24px Georgia}
+#spellbook .rule{display:flex;gap:12px;align-items:center;justify-content:center;font-size:24px;color:#f9d086}
+.rule:before,.rule:after{content:"";height:1px;width:28%;background:linear-gradient(90deg,transparent,#d1a756)}
+.rule:after{transform:rotate(180deg)}
+.inscr{letter-spacing:.29em;color:#e7c38a;font:12px Georgia;margin:12px auto}
+#spellTitle{font-size:24px;letter-spacing:.16em;font-weight:400;margin:0 auto 20px}
+.verses>div{display:flex;align-items:center;text-align:left;padding:12px 0;border-top:1px solid #ffd59833;font-size:16px}
+.verses span{margin-left:auto;font-size:14px;color:#e6d6ca}
+.verses i,#powers i{font:23px Georgia;color:#f5ca7c;width:35px}
+.choices,#powers,#spellControls{display:flex;align-items:center;justify-content:center}
+.choices{gap:9px;margin:18px auto 10px}
+.choices button{width:50%;padding:12px 1px;border-radius:5px;font-size:15px;border:1px solid #e2bc79a8}
+#recognize{background:linear-gradient(155deg,#ffe6b2,#dcac6b);color:#351723}
+#spellbook p{font-size:13px;line-height:1.7;color:#cebfae}
+.casting:not(.clean) #grimoire{display:block;position:fixed;inset:0;pointer-events:none;text-align:center}
+#powers,#spellControls,#spellHint{position:absolute;background:#17111fd4;backdrop-filter:blur(16px);border:1px solid #e6c17b94;box-shadow:0 4px 24px #0a091533;border-radius:28px;white-space:nowrap}
+#powers,#spellHint{left:50%;transform:translateX(-50%)}
+#powers{padding:4px;bottom:max(3%,env(safe-area-inset-bottom))}
+#powers button{font-size:15px;padding:7px 16px 7px 7px;border-radius:24px;letter-spacing:.06em}
+#powers [aria-pressed=true]{background:linear-gradient(120deg,#ffedc6,#e0b371);color:#361a25}
+#powers [aria-pressed=true] i{color:#714525}
+#spellHint{bottom:calc(max(3%,env(safe-area-inset-bottom)) + 60px);padding:7px 17px;font-size:13px;letter-spacing:.08em;transition:opacity .5s}
+#spellControls{right:3%;top:calc(4% + 64px);padding:3px}
+#spellControls button{font-size:13px;padding:8px 12px}
+#magicMode{color:#efcf8b;border-right:1px solid #dfc48a61}
+.idle.casting #spellHint{opacity:0}.idle.casting #spellControls{opacity:.64}
+.idle.casting #powers{opacity:.56}
+#powers:hover,#spellControls:hover,#spellControls:focus-within{opacity:1}
+@media(max-width:680px){
+#powers button{font-size:12px;flex:1;letter-spacing:0;flex-direction:column;padding:4px;border-radius:17px}
+#powers{width:95%;border-radius:22px}
+#powers i{font-size:19px}
+#spellHint{font-size:11px;bottom:calc(max(3%,env(safe-area-inset-bottom)) + 66px);letter-spacing:0}
+#spellControls{top:70px}
+#spellbook{padding:20px}
+.verses>div,.choices button{font-size:14px}
+.verses i{width:24px}
+.verses span{font-size:12px}
+.brand small{letter-spacing:.2em}
+}
+@media(max-width:365px){header .brand svg{display:none}.brand small{letter-spacing:0}.verses span{font-size:11px}}
+@media(max-height:530px){#spellbook{padding:13px 24px}.inscr,.rule:before,.rule:after,#spellbook .rule{display:none}#spellTitle{font-size:19px;margin:6px auto}.verses>div{padding:4px 0}.choices{margin:6px auto}.choices button{padding:7px}#spellbook p{margin:4px}#spellHint{display:none}}
+@media(min-width:790px){
+#wand{width:auto;border-radius:25px;padding:0 15px;gap:7px}
+#wand:after{content:"手势魔法";font-size:14px;letter-spacing:.1em}
+#spellHint{bottom:auto;top:5%;background:#17111f99}
+}
+#clearView{padding:8px 11px!important;border-left:1px solid #dfc48a61}
+#clearView svg{width:17px;height:17px}
+.casting.clean #world{cursor:crosshair}
+@media(max-height:500px){#spellControls{top:62px}#powers{bottom:8px}}
 </style><body>
 <canvas id="world" aria-label="暮金学院 · 拖动环视，双指或滚轮缩放，双击复位"></canvas><div id="veil"></div>
 <div class="ui"><header><div class="row brand"><svg viewBox="0 0 48 58" style="stroke-width:1.2"><path d="M24 1v14M18 8h12M5 13l8 4 11-5 11 5 8-4v19Q42 46 24 56Q6 46 5 32Z M9 20l5 2 10-5 10 5 5-2v12Q38 44 24 51Q10 44 9 32Z"/><path d="M15 40l9-18 9 18m-18 0h6m6 0h6m-15-6h12M24 36v10M1 28l3 4m43-4-3 4"/></svg><div><b>AERWYN</b><small>魔法学院 · 暮金时刻</small></div></div>
-<div class="row"><button class="round" id="audio"></button><button class="round" id="pause"></button><button class="round" id="full"></button></div></header>
+<div class="row"><button class="round" id="wand" title="手势魔法" aria-label="手势魔法" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 20 15 8l2 2L5 22Zm9-9 2 2M7 3v6M4 6h6m9-5v6m-3-3h6m-3 10v6m-3-3h6"/></svg></button><button class="round" id="audio"></button><button class="round" id="pause"></button><button class="round" id="full"></button></div></header>
 <footer><div id="walk" aria-label="拖动摇杆行走"><i></i></div><nav id="places"><button id="spot0"></button><button id="spot1"></button><button id="spot2"></button><span>拖动环视 · WASD 或摇杆行走 · 滚轮变焦</span></nav><span id="roomLabel"></span><div id="tip">拖动环视　·　滚轮缩放　·　双击复位</div><button class="round" id="zero"></button><nav id="views"><button class="on">全景</button><button>钟楼</button><button>庭院</button><button>礼堂</button><button>门廊</button><button>雪顶</button></nav><div class="row"><button class="round" id="minus"></button><button class="round" id="reset"></button><button class="round" id="plus"></button><button class="round" id="hide"></button></div></footer></div>
 <button id="gift" hidden disabled aria-label="接过并拆开圣诞请柬" aria-haspopup="dialog">
 <svg class="paper" viewBox="0 0 300 180" aria-hidden="true">
@@ -125,4 +182,22 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 <button id="replay">重看猫头鹰送信</button></article></dialog>
 <div id="entry" role="status"></div>
 <div id="loader"><b>AERWYN</b><span id="msg">正在点亮学院的灯火</span></div>
-<script src="three.min.js"></script><script src="winter.js"></script></body></html>
+<dialog id="spellbook" aria-labelledby="spellTitle">
+<button id="spellClose" aria-label="合上魔法书">×</button>
+<div class="rule">✦</div><div class="inscr">AERWYN &nbsp; · &nbsp; NOËL</div>
+<h2 id="spellTitle">平安夜的四道魔法</h2>
+<div class="verses">
+<div><i>✧</i>星光轨迹<span>伸出食指，缓缓挥动</span></div>
+<div><i>♢</i>点亮圣诞树<span>握拳停顿，再张开手掌</span></div>
+<div><i>☽</i>午夜魔法阵<span>用食指画圈，切换昼夜</span></div>
+<div><i>✳</i>烟花绽放<span>双手靠近，再向两侧展开</span></div>
+</div>
+<div class="choices"><button id="recognize">开启摄像头施法</button><button id="finger">使用鼠标或触屏</button></div>
+<p>手势只在本机识别，退出即关闭摄像头。<br>也可以直接点选魔法，或按数字键 1 至 4。</p>
+</dialog>
+<div id="grimoire">
+<div id="spellHint" role="status"></div>
+<div id="powers"><button><i>✧</i>星光轨迹</button><button><i>♢</i>点亮圣诞树</button><button><i>☽</i>午夜魔法阵</button><button><i>✳</i>烟花绽放</button></div>
+<div id="spellControls"><button id="magicMode" title="切换施法方式">指尖模式</button><button id="leaveSpell">退出施法</button><button id="clearView" title="隐藏界面，轻点画面恢复" aria-label="隐藏施法界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+</div>
+<script src="three.min.js"></script><script src="winter.js?v=7"></script></body></html>
