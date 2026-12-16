@@ -135,6 +135,14 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 #clearView svg{width:17px;height:17px}
 .casting.clean #world{cursor:crosshair}
 @media(max-height:500px){#spellControls{top:62px}#powers{bottom:8px}}
+.greeting{color:#f2cd92;display:flex;align-items:center;justify-content:center;font-size:13px;gap:6px;margin-top:10px;cursor:pointer}
+.greeting input{accent-color:#aa6836;cursor:pointer}
+.casting .brand,.casting #powers,.casting #spellControls,.casting header{transition:opacity .66s}
+body.spectacle #spellHint,body.spectacle .brand{opacity:0}
+body.spectacle #powers,body.spectacle #spellControls,body.spectacle header{opacity:0}
+body.spectacle.idle #powers:not(:hover),body.spectacle.idle #spellControls:not(:hover){opacity:0}
+body.spectacle #powers:focus-visible{opacity:1}
+@media(max-height:540px){.greeting{margin:2px}}
 </style><body>
 <canvas id="world" aria-label="暮金学院 · 拖动环视，双指或滚轮缩放，双击复位"></canvas><div id="veil"></div>
 <div class="ui"><header><div class="row brand"><svg viewBox="0 0 48 58" style="stroke-width:1.2"><path d="M24 1v14M18 8h12M5 13l8 4 11-5 11 5 8-4v19Q42 46 24 56Q6 46 5 32Z M9 20l5 2 10-5 10 5 5-2v12Q38 44 24 51Q10 44 9 32Z"/><path d="M15 40l9-18 9 18m-18 0h6m6 0h6m-15-6h12M24 36v10M1 28l3 4m43-4-3 4"/></svg><div><b>AERWYN</b><small>魔法学院 · 暮金时刻</small></div></div>
@@ -188,16 +196,17 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 <h2 id="spellTitle">平安夜的四道魔法</h2>
 <div class="verses">
 <div><i>✧</i>星光轨迹<span>伸出食指，缓缓挥动</span></div>
-<div><i>♢</i>点亮圣诞树<span>握拳停顿，再张开手掌</span></div>
-<div><i>☽</i>午夜魔法阵<span>用食指画圈，切换昼夜</span></div>
+<div><i>♢</i>点亮圣诞树<span>握拳半秒，再张开手掌</span></div>
+<div><i>☽</i>午夜魔法阵<span>比 V 保持一秒，切换昼夜</span></div>
 <div><i>✳</i>烟花绽放<span>双手靠近，再向两侧展开</span></div>
 </div>
+<label class="greeting"><input id="wish" type="checkbox" checked>烟花落幕时，星光写下圣诞祝福</label>
 <div class="choices"><button id="recognize">开启摄像头施法</button><button id="finger">使用鼠标或触屏</button></div>
-<p>手势只在本机识别，退出即关闭摄像头。<br>也可以直接点选魔法，或按数字键 1 至 4。</p>
+<p>手势只在本机识别，退出即关闭摄像头。<br>可点选魔法或按 1 至 4，右上角可切换声音。</p>
 </dialog>
 <div id="grimoire">
 <div id="spellHint" role="status"></div>
 <div id="powers"><button><i>✧</i>星光轨迹</button><button><i>♢</i>点亮圣诞树</button><button><i>☽</i>午夜魔法阵</button><button><i>✳</i>烟花绽放</button></div>
 <div id="spellControls"><button id="magicMode" title="切换施法方式">指尖模式</button><button id="leaveSpell">退出施法</button><button id="clearView" title="隐藏界面，轻点画面恢复" aria-label="隐藏施法界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 </div>
-<script src="three.min.js"></script><script src="winter.js?v=7"></script></body></html>
+<script src="three.min.js"></script><script src="winter.js?v=8"></script></body></html>
