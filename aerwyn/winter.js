@@ -395,14 +395,31 @@ async function audio(){
  }
  }catch(e){wantsMusic=false;musicIcon()}
 }
+let receivedTone=false
 function chime(){
- if(!wantsMusic||!audioCtx)return
- for(let i=0;i<4;i++){
- let osc=audioCtx.createOscillator(),v=audioCtx.createGain(),u=audioCtx.currentTime+.083*i
- osc.frequency.value=[784,988,1175,1760][i];osc.connect(v);v.connect(bus)
- v.gain.setValueAtTime(0,u);v.gain.linearRampToValueAtTime(.071,u+.019);v.gain.exponentialRampToValueAtTime(.0001,u+1.53)
- osc.start(u);osc.stop(u+1.54)
+ if(!wantsMusic||!audioCtx||receivedTone)return
+ receivedTone=true
+ const ctx=audioCtx,now=ctx.currentTime
+ for(let [k,f] of [1046.5,1318.5,1568,2093,2637,3136].entries()){
+ for(let r of [1,2.007,3.94]){
+ let o=ctx.createOscillator(),g=ctx.createGain(),t=now+[0,.083,.179,.33,.52,.72][k]
+ o.connect(g);g.connect(bus);o.frequency.value=f*r
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((.15-.017*k)/(r*r),t+.009)
+ g.gain.exponentialRampToValueAtTime(.00001,t+2.16/r);o.start(t);o.stop(t+2.2/r)
  }
+ }
+}
+function unfold(){
+ if(!audioCtx||!wantsMusic)return
+ chime()
+ let a=audioCtx,n=a.sampleRate,s=a.createBuffer(1,n,n),p=s.getChannelData(0)
+ for(let i=0;i<n;i++){
+ let t=i/n
+ p[i]=(Math.random()-.5)*(.24*Math.exp(-90*t)+.158*Math.exp(-(((t-.24)/.107)**2))+.079*Math.exp(-(((t-.45)/.089)**2)))*(.65+.35*sin(193*t))
+ }
+ let src=a.createBufferSource(),filter=a.createBiquadFilter()
+ filter.type='bandpass';filter.frequency.value=1970;filter.frequency.linearRampToValueAtTime(720,a.currentTime+.55)
+ src.buffer=s;src.connect(filter);filter.connect(bus);src.start()
 }
 
 function controls(){
@@ -1939,7 +1956,7 @@ const showChart=()=>{
  if(busy||mapDialog.open)return
  if(!preference)audio()
  keys.clear();wake();document.body.classList.remove('clean');$('outside').hidden=false
- mapDialog.showModal();mapDialog.scrollTop=0
+ unfold();mapDialog.showModal();mapDialog.scrollTop=0
 }
 function closeChart(){mapDialog.close();wake()}
 function routeError(){
@@ -1990,84 +2007,76 @@ function letter(){
 let messengerFlight,sendAgain
 function messenger(){
  scene.add(cam)
- const owl=unit(cam),body=unit(owl),head=unit(body,V(0,.285,.114)),eyes=[],wings=[],paws=[]
- const feather=(c,e=0x120c0a)=>M(c,{emissive:e,roughness:.83})
- const milk=feather(0xfff8e9,0x554741),ivory=feather(0xe8d4b0,0x372d20),sepia=feather(0x79513e),cocoa=feather(0x42241a),cool=feather(0x928685)
- const cherry=feather(0x972035,0x400309),rim=feather(0xf7be58,0x8e4109),jet=basic(0x150e18),cornea=basic(0x381c0a)
- const spher=new T.SphereGeometry(1,40,26)
- function plum(g,m,x,y,z,w,h,d,roll=0,rx=0,ry=0){
- let o=object(g,(w>.19||h>.19)&&d>.08?spher:orbG,m,V(x,y,z));o.scale.set(w,h,d);o.rotation.set(rx,ry,roll,'ZXY');return o
+ const owl=unit(cam),body=unit(owl),head=unit(body,V(0,.295,.065)),eyes=[],wings=[],paws=[],tails=[]
+ const cream=M(0xfff6f1,{emissive:0x635153,roughness:.72}),milk=M(0xfffafa,{emissive:0x706061}),cherry=M(0xb6162a,{emissive:0x420310}),foot=M(0xe19445,{emissive:0x572608}),beak=M(0x442322,{emissive:0x1d0b03})
+ const sphere6=new T.SphereGeometry(1,52,36)
+ function soft(g,m,x,y,z,w,h,d,a=0){
+ let o=object(g,sphere6,m,V(x,y,z));o.scale.set(w,h,d);o.rotation.z=a;return o
  }
- plum(body,ivory,0,-.083,-.097,.34,.399,.442,0,-.58)
- plum(body,milk,0,-.09,.11,.282,.32,.274)
- plum(head,ivory,0,0,-.02,.391,.322,.31)
- plum(head,milk,0,.028,.005,.376,.297,.294)
- for(let k=-3;k<=3;k++){
- let x=k*.052;plum(body,k%2?ivory:milk,x,-.188,-.539,.069,.043,.32,0,-.224,k*-.083)
+ function shape(g,m,fn,n=96,k=64){
+ let geo=new T.PlaneGeometry(1,1,n,k),p=geo.attributes.position
+ for(let i=0;i<p.count;i++)p.setXYZ(i,...fn(i%(n+1)/n,Math.floor(i/(n+1))/k))
+ geo.computeVertexNormals();m.side=T.DoubleSide;return object(g,geo,m)
  }
+ const pow=(x,k)=>Math.sign(x)*Math.pow(Math.abs(x),k)
+ soft(body,cream,0,-.101,-.033,.402,.332,.356)
+ for(let j of sides)soft(body,milk,j*.067,-.151,.303,.085,.088,.032,-j*.26)
+ soft(body,milk,.005,-.177,.324,.073,.096,.031,-.58)
+ // Rounded mask sculpted with two shallow eye sockets and a soft heart-shaped brow.
+ shape(head,cream,(u,v)=>{
+ let a=u*tau-pi,b=(.5-v)*pi,x=.383*pow(sin(a)*cos(b),.89),y=.333*pow(sin(b),.89),z=.322*pow(cos(a)*cos(b),.89)
+ let f=Math.max(0,cos(a)*cos(b)),r=Math.hypot(Math.abs(x)-.151,y+.051)
+ z+=f*(.047*Math.exp(-(((y-.05-.68*Math.abs(x))/.084)**2))-.035*Math.exp(-((r/.088)**4))+.012*Math.exp(-(((y+.148)/.091)**2)))
+ return [x,y,z]
+ },160,112)
+ let iris=new T.MeshBasicMaterial({map:procedural(128,(c,n)=>{
+ let g=c.createLinearGradient(0,0,0,n);g.addColorStop(0,'#150f1a');g.addColorStop(.56,'#110912');g.addColorStop(.79,'#552f22');g.addColorStop(1,'#b87942');c.fillStyle=g;c.fillRect(0,0,n,n)
+ })})
  for(let j of sides){
- // Sculpted facial discs, brow feathers, amber eyes with two glints.
- plum(head,sepia,j*.157,-.013,.177,.196,.226,.11,-j*.27)
- plum(head,milk,j*.154,-.027,.195,.19,.22,.116,-j*.296)
- for(let k=0;k<24;k++){
- let a=k*tau/24,x=.153+.169*cos(a),y=-.026+.19*sin(a)
- plum(head,k%6?milk:ivory,x*j,y,.222,.026,.044,.027,j*(a-pi/2-.36))
+ let eye=unit(head,V(j*.151,-.051,.278));eyes.push(eye);eye.rotation.y=.31*j
+ soft(eye,iris,0,0,.004,.082,.086,.049)
+ soft(eye,basic(0xfffbf3),-.021,.039,.044,.015,.015,.006)
+ let arm=unit(body,V(.315*j,-.015,-.045));wings.push([arm,j])
+ // One smoothly lobed wing, each horizontal section has an elliptical cross-section.
+ let wing=shape(arm,cream,(u,v)=>{
+ let t=cos(v*pi),r=sin(v*pi),a=u*tau
+ let reach=.321*r*(1-Math.max(0,cos(a))*.32*Math.exp(-(((t-.12)/.172)**2)))
+ let x=.275+reach*cos(a),y=.16*t+.33*x*x-.096
+ return [x,y,.108*r*sin(a)*(1-.59*x)-.12*x]
+ })
+ wing.scale.x=j
+ let paw=unit(body,V(j*.153,-.436,.122));paws.push([paw,j])
+ soft(paw,foot,0,.018,-.018,.095,.058,.098)
+ for(let k of sides)soft(paw,foot,.044*k,-.039,.051,.049,.076,.066,.145*k)
  }
- for(let k=0;k<3;k++)plum(head,k===0?ivory:milk,j*(.233+k*.03),.22-.03*k,.026,.091,.143,.074,-j*(.68+k*.23))
- let lid=unit(head,V(.146*j,.002,.293));eyes.push(lid)
- for(let [m,r,z] of [[cocoa,.12,0],[cornea,.105,.024],[rim,.096,.036],[jet,.077,.055]]){
- plum(lid,m,0,0,z,r,r*1.062,.041)
+ shape(head,beak,(u,v)=>{
+ let b=pi*v,s=sin(b)*(.86+.29*cos(b))
+ return [.051*s*cos(tau*u),-.133+.061*cos(b),.325+.054*s*sin(tau*u)+.011*v]
+ },48,32)
+ shape(body,cherry,(u,v)=>{
+ let a=u*tau,b=v*tau,r=.338+.052*pow(cos(b),.79)
+ return [r*sin(a),.043+.061*pow(sin(b),.79)-.019*cos(a)+.019*sin(a),r*cos(a)+.023]
+ })
+ const knot=unit(body,V(.228,.018,.365))
+ for(let i=0;i<2;i++){
+ let tail=unit(knot);tails.push(tail)
+ let mesh=shape(tail,cherry,(u,v)=>{
+ let a=u*tau,s=Math.min(1,Math.sqrt((1-v)*5.9)),x=v*(i?.147:.299),y=-v*(i?.244:.116)
+ return [x+cos(a)*s*(i?.072:.022),y+sin(v*pi)*-.035+cos(a)*s*(i?.033:.069),.081*sin(pi*v)+.033*sin(a)*s]
+ },36,60)
+ mesh.geometry.clearGroups()
+ for(let k=0;k<60;k++)mesh.geometry.addGroup(k*216,216,(k>=35&&k<39)||(k>=43&&k<47)?1:0)
+ mesh.material=[cherry,milk]
  }
- plum(lid,basic(0xfffcf4),-.025,.036,.095,.023,.025,.009)
- plum(lid,crystal,.033,-.028,.094,.01,.009,.006)
- plum(head,milk,j*.148,.127,.283,.119,.029,.047,-j*.123)
- for(let k=0;k<4;k++)plum(head,k%2?cool:sepia,j*(.043+k*.051),.219-.006*k*k,.23,.014,.029,.014,-j*.55)
- let arm=unit(body,V(.238*j,.056,-.115)),wrist=unit(arm,V(.548*j,.042,.037))
- wings.push([arm,wrist,j])
- plum(arm,ivory,.286*j,.01,-.06,.368,.088,.222)
- for(let k=0;k<10;k++){
- let f=k/10
- plum(arm,k%3?milk:ivory,j*(.035+.053*k),.014,-.089,.061,.049,.333-.067*f,0,.2,-j*.23)
- plum(arm,k%2?cool:sepia,j*(.084+.053*k),.036,-.298+.055*f,.034,.026,.045)
- plum(arm,k%3?milk:ivory,j*(.024+.054*k),.026+.033*sin(k*.4),.125,.136-.003*k,.058,.097,j*(.05+.091*sin(k*.42)),.093,j*.37)
- if(k%2===0)plum(arm,ivory,j*(.081+.05*k),-.035,.109,.137,.054,.094,-j*.28,0,j*.39)
- }
- for(let k=0;k<11;k++){
- const a=.09+k*.132,len=.71-.026*k,p=unit(wrist,V(.047*j,-.01*k,.085-.021*k))
- p.rotation.y=j*a
- plum(p,k%3?milk:ivory,j*len*.45,0,0,len*.55,.031,.076)
- for(let n=0;n<2;n++)plum(p,n?sepia:cool,j*len*(.797-.202*n),.001,0,.024,.027,.059)
- plum(p,k%2?milk:ivory,.122*j,.016,.023,.208,.048,.089)
- }
- for(let k=0;k<5;k++){
- let x=.042+(k%3)*.07
- plum(body,k%2?sepia:cool,x*j,-.153-Math.floor(k/3)*.08,.376-.76*x*x-.023*Math.floor(k/3),.012,.025,.012,-.62*j)
- }
- let paw=unit(body,V(j*.138,-.423,.196));paws.push([paw,j])
- plum(paw,ivory,0,.064,-.046,.089,.104,.11)
- for(let k=-1;k<=1;k++){
- plum(paw,rim,k*.041,-.016,.025,.026,.051,.058)
- plum(paw,cocoa,k*.041,-.045,.061,.016,.029,.021)
- }
- }
- // Hooked beak, velvet muffler and brass badge.
- plum(head,cocoa,0,-.077,.309,.043,.066,.047)
- plum(head,rim,-.004,-.06,.339,.025,.037,.017)
- for(let k=0;k<4;k++){
- let t=object(body,new T.TorusGeometry(.303,k===2?.017:.05,12,48),k===2?rim:cherry,V(0,.021-k*.025,.032))
- t.rotation.set(pi/2,.114,.08);t.scale.y=1.13
- }
- plum(body,cherry,-.235,-.055,.294,.087,.089,.061)
- plum(body,cherry,-.281,-.162,.211,.067,.152,.039,-.38)
- plum(body,rim,0,-.049,.429,.052,.052,.021)
- plum(body,cherry,0,-.049,.446,.04,.04,.016)
- for(let i=0;i<3;i++)plum(body,crystal,0,-.049,.462,.004,.032,.004,i*pi/3)
- let letter=$('gift'),post=$('mail'),anchor=unit(body,V(0,-.451,.251))
+ soft(knot,cherry,0,0,0,.079,.069,.068,.47)
+ soft(knot,cherry,-.046,-.012,.051,.043,.049,.035)
+
+ let letter=$('gift'),post=$('mail'),anchor=unit(body,V(0,-.495,.192))
  let start=0,done=false,released=false,settled=false,finish=false,px=0,py=0,sw=0,angle=0
  const minMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
  const smooth=(v,a,b)=>T.MathUtils.smoothstep(v,a,b)
  const lerp=(a,b,k)=>a+(b-a)*k
- const mark=()=>{try{localStorage.setItem('aerwyn-delivered-5','yes')}catch{}}
+ const mark=()=>{try{localStorage.setItem('aerwyn-delivered-6','yes')}catch{}}
  function dock(flash){
  done=true;post.classList.remove('target');owl.visible=false;letter.hidden=true;post.hidden=false;mark()
  document.body.classList.remove('arrival')
@@ -2075,12 +2084,14 @@ function messenger(){
  wake()
  }
  sendAgain=()=>{
- start=time;done=released=settled=finish=false;post.hidden=true;letter.hidden=true
+ receivedTone=false;start=time;done=released=settled=finish=false;post.hidden=true;letter.hidden=true
  letter.className='';letter.disabled=true;document.body.classList.add('arrival')
  if(paused)$('pause').click()
  }
- let seen=false;try{seen=localStorage.getItem('aerwyn-delivered-5')==='yes'}catch{}
+ let seen=false;try{seen=localStorage.getItem('aerwyn-delivered-6')==='yes'}catch{}
  if(seen)dock(false);else sendAgain()
+ const unlock=()=>{if(!done&&!preference)audio()}
+ C.addEventListener('pointerdown',unlock)
  letter.onclick=()=>{if(!letter.disabled){dock(true);showChart();chime()}}
  const receive=()=>{if(!done)dock(false)}
  $('replay').onclick=async()=>{
@@ -2094,7 +2105,7 @@ function messenger(){
  if(done)return
  if(mapDialog.open||busy||paused){receive();return}
  let u=minMotion?5.04+Math.max(0,t-start):t-start
- let w=innerWidth,h=innerHeight,span=Math.min(h*.28,w*.276,262),arrive=smooth(u,.54,3.72),leave=smooth(u,4.68,6.36)
+ let w=innerWidth,h=innerHeight,span=Math.min(h*.306,w*.391,286),arrive=smooth(u,.54,3.72),leave=smooth(u,4.68,6.36)
  if(u<.53){owl.visible=false;return}
  let x=lerp(-w*.061,w*.5,arrive)+sin(arrive*pi)*w*.064+leave*w*.677
  let y=h*(.219+.155*arrive-.151*sin(arrive*2*pi)-.567*leave)+span*.034*sin(u*9.85)
@@ -2102,22 +2113,29 @@ function messenger(){
  owl.visible=u<6.23&&!minMotion
  owl.position.set((x-w/2)*fh/h,(h/2-y)*fh/h,-d)
  owl.scale.setScalar(size*fh/h)
- owl.rotation.set(.027-.17*leave,.61*(1-arrive)+.93*leave,.136*sin(pi*2*arrive)-.41*leave)
- head.rotation.z=.14*sin(3.11*u)+.12*smooth(u,3.39,4.27)
+ owl.rotation.set(.027-.17*leave,.31+.34*(1-arrive)+.93*leave,.136*sin(pi*2*arrive)-.41*leave)
+ head.rotation.z=.09*sin(3.11*u)+.08*smooth(u,3.39,4.27)
  head.rotation.y=-.27*(1-arrive)+.082*sin(u*3.56)
- let blink=1-.948*Math.exp(-((u-3.87)**2)/.0038)
+ let blink=1-.855*Math.exp(-((u-3.87)**2)/.0038)
  for(let e of eyes)e.scale.y=blink
- for(let [arm,wrist,j] of wings){
- let phase=12*u+1.06*sin(1.82*u)
- arm.rotation.z=j*(.181+.6*sin(phase));wrist.rotation.z=j*(-.148+.43*sin(phase-1.084))
- arm.rotation.x=.24*cos(phase);wrist.rotation.y=.16*j*(1+cos(phase))
+ for(let [arm,j] of wings){
+ let phase=u*10.23+.84*sin(2*u)
+ arm.rotation.z=j*(.086+.425*sin(phase));arm.rotation.x=.15*cos(phase)
  }
- for(let [paw,j] of paws){paw.position.x=j*(.138+.083*smooth(u,3.96,4.35));paw.rotation.x=-smooth(u,4.12,4.5)*.79}
+ tails.forEach((o,i)=>o.rotation.set(.13*sin(u*9+i),.14*sin(u*7+i),.17*sin(u*8+i*.85)))
+  for(let [paw,j] of paws){paw.position.x=j*(.138+.083*smooth(u,3.96,4.35));paw.rotation.x=-smooth(u,4.12,4.5)*.79}
  if(!released){
  anchor.getWorldPosition(pos);pos.project(cam)
  px=(.5+pos.x*.5)*w;py=(.5-pos.y*.5)*h
- sw=size*.826;angle=-owl.rotation.z*57+.9*cos(u*7)
- if(u>=4.14){released=true;letter.disabled=false;letter.className='caught';chime()}
+ sw=size*.976;angle=-owl.rotation.z*57+.9*cos(u*7)
+ if(u>=4.14){released=true;
+ if(!minMotion)for(let k=0;k<22;k++){
+ const spark=document.createElement('i'),a=k*2.4,r=sw*(.55+.35*Math.sin(k)**2)
+ spark.textContent='✦';spark.style.cssText='position:fixed;z-index:4;color:#fff2b2;text-shadow:0 0 8px #ffac24;pointer-events:none;left:'+px+'px;top:'+py+'px;font-size:'+(9+k%5*3)+'px'
+ document.body.appendChild(spark)
+ spark.animate([{transform:'scale(.3)'},{opacity:1,offset:.24},{transform:'translate('+r*cos(a)+'px,'+r*sin(a)+'px) rotate(160deg)',opacity:0}],{duration:740+30*k,easing:'ease-out'}).onfinish=()=>spark.remove()
+ }
+ letter.disabled=false;letter.className='caught';chime()}
  }
  let open=smooth(u,4.14,4.99),float=smooth(u,4.95,5.5),close=smooth(u,9.46,10.55)
  if(minMotion){open=1;float=0;close=u>9.46?1:0}

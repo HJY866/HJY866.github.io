@@ -66,6 +66,18 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 @media (max-height:500px) and (orientation:landscape){#replay{grid-column:1;grid-row:4;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){#gift.caught i,#invite[open],.envelope i{animation:none}}
 
+#invite p span{display:block}
+@media(prefers-reduced-motion:no-preference){
+#invite[open]{animation:sheet .76s cubic-bezier(.21,.78,.24,1) both}
+#invite[open] section:not([hidden]) h2{animation:ink .82s .38s both}
+#invite[open] section:not([hidden]) p span{animation:ink .96s calc(.68s + var(--row)*.46s) both}
+#invite[open] #translate{animation:appear .5s .74s both}#invite[open] .chart,#invite[open] .route,#invite[open] #outside,#invite[open] #replay{animation:appear .78s 2.15s both}
+#invite[open] article:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 45%,#4d240b4d 50%,#fff9e5b8 51%,transparent 56%);animation:crease .86s both}
+@keyframes sheet{0%{clip-path:inset(46% 13%);transform:perspective(1000px) rotateX(48deg) scale(.6)}55%{clip-path:inset(8% 0)}100%{clip-path:inset(0);transform:perspective(1000px) rotateX(0)}}
+@keyframes ink{from{clip-path:inset(0 100% 0 0);filter:blur(3px);opacity:.07}to{clip-path:inset(0 -3%);filter:none;opacity:1}}
+@keyframes appear{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@keyframes crease{to{opacity:0}}
+}
 </style><body>
 <canvas id="world" aria-label="暮金学院 · 拖动环视，双指或滚轮缩放，双击复位"></canvas><div id="veil"></div>
 <div class="ui"><header><div class="row brand"><svg viewBox="0 0 48 58" style="stroke-width:1.2"><path d="M24 1v14M18 8h12M5 13l8 4 11-5 11 5 8-4v19Q42 46 24 56Q6 46 5 32Z M9 20l5 2 10-5 10 5 5-2v12Q38 44 24 51Q10 44 9 32Z"/><path d="M15 40l9-18 9 18m-18 0h6m6 0h6m-15-6h12M24 36v10M1 28l3 4m43-4-3 4"/></svg><div><b>AERWYN</b><small>魔法学院 · 暮金时刻</small></div></div>
@@ -100,9 +112,9 @@ body.idle.inside:not(.clean) #mail{opacity:1;pointer-events:auto}body.arrival.id
 <div id="heading">✧　 A E R W Y N 　✧</div>
 <div class="line"><span>Christmas Eve</span></div>
 <section lang="en"><h2>Dear Traveller,</h2>
-<p>The first snow has fallen over Aerwyn.<br>There is a seat waiting for you at our Christmas table.<br>Follow the light. We have been expecting you.</p></section>
+<p><span style="--row:0">The first snow has fallen over Aerwyn.</span><span style="--row:1">There is a seat waiting for you at our Christmas table.</span><span style="--row:2">Follow the light. We have been expecting you.</span></p></section>
 <section lang="zh" hidden><h2>亲爱的旅人，</h2>
-<p>艾尔温已经迎来了今年的第一场雪。<br>圣诞晚宴上，我们为你留了一个位置。<br>跟随灯火前来吧，我们一直在等你。</p></section>
+<p><span style="--row:0">艾尔温已经迎来了今年的第一场雪。</span><span style="--row:1">圣诞晚宴上，我们为你留了一个位置。</span><span style="--row:2">跟随灯火前来吧，我们一直在等你。</span></p></section>
 <button id="translate">读中文</button>
 <div class="route">选择你想前往的地方</div>
 <div class="chart">
