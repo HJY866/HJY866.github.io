@@ -2963,44 +2963,80 @@ function worldBuilder(id){
  let last=f.clock??phase,dt=Math.min(.125,t-(f.tick??t))
  f.tick=t
  f.clock=last+(room.rider===f&&f.dock&&room.rideU>far-.29?0:dt)
- let cycle=f.clock%36,p=cycle%18,sign=cycle<18?-1:1
- let yaw=a-sign*angle*(1-2*smooth((p-12)/5))
+ // Preserve the gate, sill and rotation durations. Shorten only the dwell.
+ const dwell=6.24,turnAt=dwell+.76,arrival=turnAt+5,period=arrival+1
+ let cycle=f.clock%(2*period),p=cycle%period,sign=cycle<period?-1:1
+ let yaw=a-sign*angle*(1-2*smooth((p-turnAt)/5))
  let old=bridge.rotation.y
  if(room.rider===f){
  const delta=yaw-old,v=V(walkX-x,0,walkZ-z).applyAxisAngle(V(0,1,0),delta)
  walkX=x+v.x;walkZ=z+v.z;heading+=delta
  }
  bridge.rotation.y=yaw
- f.dock=p<11.24?sign:0
+ f.dock=p<dwell?sign:0
  for(let {s,gate,lip} of locks){
- let open=s===sign?1-smooth((p-11.24)/.36):smooth((p-17.6)/.4)
+ let open=s===sign?1-smooth((p-dwell)/.36):smooth((p-arrival-.6)/.4)
  gate.scale.y=Math.max(.001,1-open)
- lip.scale.x=.001+(s===sign?1-smooth((p-11.61)/.39):smooth((p-17)/.59))
+ lip.scale.x=.001+(s===sign?1-smooth((p-dwell-.37)/.39):smooth((p-arrival)/.59))
  }
  })
  }
- flight(0,13,-4.93,pi,26,2.8,3)
- flight(1,3.2,10,pi/2,20,4.3,9.5)
- flight(3,8.91,10,pi/2,20,2.02,23)
- flight(4,3.2,10,pi/2,20,4.3,15)
+ flight(0,13,-4.93,pi,26,2.8,1.25)
+ flight(1,3.2,10,pi/2,20,4.3,4.5)
+ flight(3,8.91,10,pi/2,20,2.02,20.75)
+ flight(4,3.2,10,pi/2,20,4.3,10.995)
  // Spiral: one continuous annular stair wrapping a clustered pier. Flat sectors at the west gallery.
  const sweep=tau-2*cut,steps=36
  const polar=(a,r,y)=>V(core-r*cos(a),y,cz+r*sin(a))
  const sectorParts=new Map()
- function sector(a,b,r0,r1,y,thick,m){
- const pts=[polar(a,r0,y),polar(a,r1,y),polar(b,r1,y),polar(b,r0,y)]
- const g=new T.BufferGeometry(),p=pts.concat(pts.map(v=>v.clone().add(V(0,-thick,0))))
- g.setFromPoints(p);g.setIndex([0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0])
- let geo=g.toNonIndexed();geo.computeVertexNormals()
+ // Each patch is emitted exactly once. The inlay replaces stone, including
+ // on the vertical risers. No shared internal end caps or hidden carpet boxes.
+ const rockCream=M(0xe0bf95,{roughness:.81}),rubyRug=M(0x922138,{roughness:.92})
+ const piping=M(0xe7b567,{roughness:.58,metalness:.1})
+ const radii=[.62,1.23,1.305,1.366,2.637,2.698,2.773,R]
+ const bands=[rockCream,rubyRug,piping,rubyRug,piping,rubyRug,rockCream]
+ function quad(m,a,b,c,d){
  if(!sectorParts.has(m))sectorParts.set(m,[])
- sectorParts.get(m).push(...geo.attributes.position.array)
+ const list=sectorParts.get(m)
+ for(const v of [a,b,c,a,c,d])list.push(v.x,v.y,v.z)
  }
- const rockCream=M(0xe0bf95,{side:T.DoubleSide}),rubyRug=M(0x922138,{side:T.DoubleSide})
+ // A cross section has a top, and a second edge on the continuous soffit.
+ function edge(a,y,under,r=R){
+ let points=radii.map((v,i)=>polar(a,i===radii.length-1?r:v,y))
+ return {points,lo:polar(a,radii[0],under),hi:polar(a,r,under)}
+ }
+ function span(A,B,carpet){
+ const a=A.points,b=B.points,n=a.length-1
+ for(let i=0;i<n;i++)quad(carpet?bands[i]:rockCream,a[i],a[i+1],b[i+1],b[i])
+ quad(rockCream,A.lo,B.lo,B.hi,A.hi)
+ quad(rockCream,a[n],A.hi,B.hi,b[n])
+ quad(rockCream,a[0],b[0],B.lo,A.lo)
+ }
+ function riser(A,B){
+ const a=A.points,b=B.points
+ for(let i=0;i<a.length-1;i++)quad(bands[i],a[i],a[i+1],b[i+1],b[i])
+ }
+ const depth=.36,rise=H/steps
  trunk(core,cz,30,.69)
  for(let j=0;j<6;j++){
  let y=H*j
- box(-12.04,y-.195,cz,2.08,.384,2.85,aged)
- for(let i=0;i<8;i++)sector(-cut+i*cut/4,-cut+(i+1)*cut/4,.62,R,y,.38,rockCream)
+ // Single landing from the spiral to the straight gallery edge.
+ for(let i=0;i<8;i++){
+ const at=k=>{let a=-cut+k*cut/4;return edge(a,y,y-depth)}
+ const a=at(i),b=at(i+1)
+ span(a,b,false)
+ const wall=v=>V(-X,v.y,cz+(v.z-cz)*1.426/(R*sin(cut)))
+ let u=a.points.at(-1),v=b.points.at(-1)
+ quad(rockCream,u,wall(u),wall(v),v)
+ quad(rockCream,a.hi,b.hi,wall(b.hi),wall(a.hi))
+ if(i===0)quad(rockCream,a.hi,wall(a.hi),wall(u),u)
+ if(i===7)quad(rockCream,b.hi,v,wall(v),wall(b.hi))
+ if((j===0&&i===0)||(j===5&&i===7)){
+ let e=j?b:a
+ let cap=[e.lo,e.hi,e.points.at(-1),e.points[0]]
+ quad(rockCream,...(j?cap.reverse():cap))
+ }
+ }
  for(let r of [.792,.837,.868]){
  ring(core,y+1.57,cz,r,.027,brass,pi/2)
  ring(core,y+2.52,cz,r,.041,bronze,pi/2)
@@ -3009,13 +3045,13 @@ function worldBuilder(id){
  if(j===5||!j)lattice(polar(j?cut:-cut,.7,y),polar(j?cut:-cut,R,y))
  if(j===5)break
  for(let i=0;i<steps;i++){
- let a=cut+sweep*i/steps,b=a+sweep/steps,h=y+(i+1)*5/steps
- sector(a,b,.61,R,h,.31,rockCream)
- sector(a,b,1.23,2.773,h+.015,.168,rubyRug)
- rod(polar(a,1.18,h+.022),polar(a,2.82,h+.022),.019,brass)
- for(let r of [1.34,2.68])rod(polar(a,r,h+.026),polar(b,r,h+.026),.015,gilt)
+ const a=cut+sweep*i/steps,b=cut+sweep*(i+1)/steps,h=y+(i+1)*rise
+ const toe=edge(a,y+i*rise,y+i*rise-depth),nose=edge(a,h,y+i*rise-depth)
+ riser(toe,nose)
+ span(nose,edge(b,h,h-depth),true)
+ rod(polar(a+.028,1.18,h+.021),polar(a+.028,2.82,h+.021),.019,brass)
  for(let [v,w,m] of [[-.178,.19,ivory],[-.331,.09,gilt],[-.48,.21,aged],[.903,.111,ebony],[.99,.052,gilt]])
- bar(polar(a,R,h+v-.139),polar(b,R,h+v),w,m)
+ bar(polar(a,R,h+v-rise),polar(b,R,h+v),w,m)
  let q=polar(a,R,h)
  cyl(q.x,h+.389,q.z,.037,.91,bronze,1,8)
  for(let u of [a,b])bar(polar(u,R,h+.29),polar((a+b)/2,R,h+.731),.045,brass)
