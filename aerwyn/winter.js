@@ -3923,135 +3923,180 @@ function setupMagic(){
  const wind=sky.uniforms.plumes.value
  const tintGold=[1,.305,.042],silver=[.85,.91,1],roseGold=[1,.074,.26],violet=[.53,.215,1],iceBlue=[.3,.56,1]
  const uniforms={at:{value:0},px:{value:1}}
- function makeTrail(dots){
- return new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms,
+ // Each vertex is one independently burning ember, with no trail history.
+ const glintMat=new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms,
  vertexShader:`
- attribute vec3 launch,velocity,col;
+ attribute vec3 launch,col;
  attribute vec4 data;
+ attribute vec2 motion;
  uniform float at,px;
  varying vec3 light;
  void main(){
- float t=at-data.x,seed=data.y,life=data.z;
- float style=data.w;
- float u=position.x;
- float tail=style==1.?2.18:style==2.?1.18:style==3.?1.46:1.24;
- float back=u*min(tail,max(0.,t));
- float q=max(0.,t-back);
- float grow=1.-exp(-(style==1.?1.96:2.42)*q);
- vec3 p=launch+velocity*grow;
- p.x+=(.33+seed*.24)*q*q;
- p.y-=(style==1.?max(6.,min(20.,abs(velocity.x)*.081+12.)):style==2.?8.:5.3)*q*q;
- if(style==1.)p.y+=min(26.,length(velocity)*.31)*q*exp(-q*1.45);
- float pulse=.64+.36*sin(u*137.+seed*976.+t*11.);
- float fade=(1.-smoothstep(life*.57,life,t))*(1.-smoothstep(.56,1.,u))*smoothstep(.0,.105,q);
- vec3 hue=mix(col,vec3(1.,.79,.48),.27*(1.-u)*exp(-q));
- ${dots?`
- float b=fract(seed*3153.3+u*137.21);
- p+=vec3(sin(b*79.),cos(b*93.),sin(b*114.))*u*(.28+seed*.62);
- p.y-=back*back*1.98;
- float hot=1.-step(.01,u);
- light=hue*fade*(.77+b*pulse*1.73+hot*1.6);
- gl_PointSize=clamp(px*(2.15+2.1*b+3.6*hot),1.,13.);
- `:`
- light=hue*fade*(.67+.91*pulse)*(style==1.?1.08:.87);
- `}
+ float t=at-data.x,age=max(t,0.),seed=data.y,life=data.z,kind=data.w;
+ float q=age/life;
+ float grow=1.-exp(-motion.x*age);
+ float scatter=smoothstep(.46,1.,q);
+ vec3 p=launch+position*grow;
+ // Glow lingers at the silhouette before each star breaks free into the wind.
+ p+=vec3(.77+seed*.39,-motion.y,.2)*age*age;
+ p+=vec3(sin(51.*seed),cos(87.*seed),sin(112.*seed))*scatter*age*2.4;
+ float heat=exp(-3.7*age);
+ float flash=sin(age*(9.+seed*9.)+seed*157.);
+ float fade=smoothstep(0.,.115,t)*(1.-smoothstep(.53,1.,q));
+ float rare=step(.918,seed);
+ vec3 hue=mix(col,vec3(1.,.82,.54),.43*heat);
+ float shine=(.91+.38*flash)*(.72+1.25*rare);
+ light=hue*fade*shine*(1.+.48*heat);
+ gl_PointSize=clamp(px*(3.77+1.99*seed+rare*3.2+.45*flash)*(1.-.32*scatter),1.,16.);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
  fragmentShader:`varying vec3 light;
  void main(){
- ${dots?'float d=length(gl_PointCoord*2.-1.);float a=exp(-d*d*4.3)*(1.-smoothstep(.6,1.,d));':'float a=1.;'}
- gl_FragColor=vec4(light*a,1.);
+ vec2 uv=gl_PointCoord*2.-1.;
+ float d=dot(uv,uv);
+ float f=(exp(-14.*d)*1.55+.142*exp(-3.5*d))*(1.-smoothstep(.6,1.,d));
+ gl_FragColor=vec4(light*f,1.);
  #include <colorspace_fragment>
  }`})
- }
- const streamMat=makeTrail(false),glintMat=makeTrail(true)
  const shellStage=unit(stage)
- // x,y are normalized positions in the locked premiere shot. All calculations thereafter are in 3D.
- function burst(at,x,y,r,style,c,n,volume=1){
- let lead=style===2?0:r>.15?1.18:.68
- const shell={at,x,y,r,style,c,n,lead,volume}
- shells.push(shell)
+ const shellAmber=[1,.43,.058],blush=[1,.059,.178],mint=[.021,1,.55],azure=[.042,.39,1],lilac=[.44,.084,1],shellPearl=[1,.82,.5]
+ function burst(at,x,y,r,kind,c,n,volume=1){
+ shells.push({at,x,y,r,kind,c,n,lead:kind==='fountain'?0:r>.15?1.18:.68,volume})
  }
- function fan(at,scale=1){
- for(let sign of [-1,1])burst(at,.5+.394*sign,.561,.106*scale,2,tintGold,54,.34)
+ function pair(at,y,x,r,c,d,n){
+ burst(at,x,y,r,'peony',c,n,.45);burst(at+.16,1-x,y-.027,r*.85,'peony',d,n,.39)
  }
  function program(){
- burst(2.05,.336,.218,.282,1,tintGold,324)
- burst(4.53,.81,.236,.105,0,silver,104,.55)
- fan(5.24)
- burst(5.55,.16,.255,.146,0,roseGold,125,.61)
- burst(6.38,.52,.172,.161,3,iceBlue,142,.61)
- burst(6.92,.865,.201,.129,0,violet,118,.64)
- burst(7.59,.33,.238,.102,0,tintGold,104,.54)
- burst(8.47,.687,.147,.096,0,tintGold,95,.48)
- burst(8.84,.51,.216,.135,3,iceBlue,161,.59)
- burst(8.96,.246,.228,.164,0,roseGold,244,.86)
- burst(9.12,.246,.228,.091,0,tintGold,139,0)
- burst(9.21,.796,.253,.124,0,violet,169,.61)
- burst(9.39,.913,.289,.086,0,roseGold,109,.46)
- fan(9.48,1.11)
- burst(10.66,.645,.231,.119,3,silver,116,.58)
- burst(11.23,.12,.197,.168,1,tintGold,187,.69)
- burst(11.83,.864,.174,.175,1,tintGold,196,.68)
- burst(12.32,.45,.13,.185,3,silver,212,.78)
- for(let j=0;j<9;j++)burst(13+j*.211,.094+.101*j,.31+.061*cos(j*pi/4),.05,0,j%2?tintGold:silver,47,j%2?.24:0)
- fan(14.3,1.2)
- for(let i=0;i<8;i++)burst(15.19+i*.084,.067+i*.124,.23+.057*cos(i*1.79),.086,3,silver,75,i%3===0?.32:0)
- for(let i=0;i<3;i++){
- let x=[.19,.81,.5][i],t=[16.45,16.62,16.85][i]
- burst(t,x,i===2?.152:.216,i===2?.28:.232,1,tintGold,252,.84)
- burst(t+.12,x,i===2?.152:.216,i===2?.25:.207,1,silver,87,0)
- }
- for(let j=0;j<16;j++)burst(17.07+.33*Math.abs(j-7.5)/8,.046+.061*j,.363+.034*cos(j*2.9),.039+j%3*.008,0,j%3?silver:tintGold,46,j%5===0?.25:0)
- fan(17.35,1.28);fan(17.68,.98)
-
+ burst(2.05,.368,.231,.229,'peony',shellAmber,2700)
+ burst(3.31,.713,.18,.121,'peony',iceBlue,865,.41)
+ burst(4.53,.80,.24,.106,'peony',blush,790,.51)
+ burst(5.55,.153,.249,.114,'peony',lilac,780,.51)
+ burst(6.38,.51,.215,.184,'crystal',azure,1470)
+ burst(6.92,.873,.257,.074,'peony',mint,460,.37)
+ burst(7.59,.194,.207,.069,'peony',tintGold,520,.36)
+ burst(8.47,.789,.188,.079,'peony',shellAmber,450,.37)
+ burst(8.84,.34,.207,.159,'heart',blush,1230)
+ burst(9.21,.685,.252,.126,'wings',lilac,1460,.69)
+ pair(10.66,.29,.093,.081,shellAmber,iceBlue,440)
+ burst(11.23,.188,.195,.084,'peony',mint,580,.53)
+ burst(11.83,.83,.211,.108,'peony',blush,790,.56)
+ burst(12.32,.5,.206,.206,'planet',lilac,2190)
+ for(let j=0;j<9;j++)burst(13+j*.211,.094+.101*j,.354+.025*cos(j*pi/4),.059,'peony',j%2?shellAmber:azure,326,.18)
+ burst(15.19,.5,.202,.147,'star',shellAmber,1210,.69)
+ pair(15.52,.207,.155,.101,blush,azure,663)
+ burst(16.45,.183,.247,.167,'peony',lilac,1640,.73)
+ burst(16.62,.817,.217,.163,'peony',mint,1580,.68)
+ burst(16.85,.506,.22,.248,'peony',shellAmber,3600,1)
+ burst(17.31,.506,.22,.136,'peony',blush,1060,.51)
+ for(let j=0;j<8;j++)burst(17.36+.093*(j%4),.082+.1194*j,.393,.074,'fountain',j%2?shellAmber:shellPearl,316,.16)
  }
  program()
  function backdrop(x,y,d=183){
  const width=2*d*Math.tan(cam.fov*pi/360)*cam.aspect,H=width/cam.aspect
  const tilt=.185,dist=110*(1+Math.max(0,1.14-cam.aspect)*.89)
  let top=(.5-y)*H
- return V(1+(x-.5)*width,34+(dist-d)*sin(tilt)+top*cos(tilt),1+(dist-d)*cos(tilt)+top*sin(tilt))
+ return V(1+(x-.5)*width,34+(dist-d)*sin(tilt)+top*cos(tilt),1+(dist-d)*cos(tilt)-top*sin(tilt))
  }
  function buildShow(){
- const key=innerWidth+'x'+innerHeight
+ const key=innerWidth+'x'+innerHeight+'@'+cam.fov
  if(configured===key)return
  configured=key
  for(let mesh of shellStage.children)mesh.geometry.dispose()
  shellStage.clear()
- const mobile=innerWidth<720,steps=mobile?28:42
- const path=new T.BufferAttribute(new Float32Array(Array.from({length:steps},(_,i)=>[i/(steps-1),0,0]).flat()),3)
- let localSeed=8706
- const R=()=>((localSeed=Math.imul(localSeed,1664525)+1013904223>>>0)/4294967296)
+ let seed0=8706
+ const R=()=>((seed0=Math.imul(seed0,1664525)+1013904223>>>0)/4294967296)
+ const mobile=innerWidth<720
  for(let s of shells){
- let depth=178+R()*28,origin=backdrop(s.x,s.y,depth),width=depth*2*Math.tan(cam.fov*pi/360)*Math.min(1.87,cam.aspect),r=width*s.r
- let willow=s.style===1,fan=s.style===2,stars=s.style===3
- let count=Math.floor(s.n*(mobile?.63:1)),attrs={launch:[],velocity:[],col:[],data:[]}
+ const depth=188+R()*16,origin=backdrop(s.x,s.y,depth)
+ const H=depth*2*Math.tan(cam.fov*pi/360),aspect=cam.aspect
+ const shape=!(s.kind==='peony'||s.kind==='fountain')
+ const r=H*Math.min(s.r*Math.min(aspect,1.21),s.y*(shape?.90:1.09),aspect*Math.min(s.x,1-s.x)*1.07)
+ const n=Math.ceil(s.n*(mobile?.57:1)),attrs={position:[],launch:[],col:[],data:[],motion:[]}
  s.origin=origin;s.worldSize=r;s.nodes=[]
- for(let j=0;j<count;j++){
- let a=j*2.39996+R()*.24,q=R(),b=q*2-1
- let radial=willow?.24+.79*Math.sqrt(q):Math.sqrt(1-b*b)*(.84+.26*R())
- let dx=sin(a)*radial,dy=cos(a)*radial,dz=b*.45
- if(willow){
- dx=sin(a)*radial;dz=cos(a)*radial*.49;dy=.54*(1-radial)+R()*.39-.164
- }else if(fan){
- a=(j%9-4)*.239+.048*(R()-.5)
- dx=1.25*sin(a);dy=1.84*cos(a)+R()*.12;dz*=.2
+ for(let j=0;j<n;j++){
+ let u=(j+R())/n,a=u*tau,dx=0,dy=0,dz=0
+ let c=s.c,other=shellPearl,f=R()*.26,jitter=.014,life=1.47+R()*.99
+ let gravity=1.57+R()*2.22,grow=1.98+R()*1.19,delay=R()*.09
+ if(shape){
+ gravity=.66+.33*R();grow=3.1+.48*R();life=1.92+.78*R()
  }
- let life=willow?2.12+.87*R():fan?1.17+R()*.73:stars?1.74+R()*1.08:1.44+R()*.84
- let c=stars&&j%3===0?silver:s.c
+ switch(s.kind){
+ case 'crystal':{
+ let ray=j%6,angle=ray*pi/3,b=R(),side=0
+ if(j%5>1){
+ let start=R()<.5?.46:.71,k=R()*.233
+ b=start+k*.62;side=(R()<.5?-1:1)*k*.87
+ }else if(R()<.32){b=.355-.08*Math.abs(sin(a*3));angle=a}
+ dx=b*sin(angle)+side*cos(angle);dy=b*cos(angle)-side*sin(angle)
+ dz=.084*sin(6*a);other=iceBlue;f=b*.96;delay+=b*.128;break}
+ case 'heart':{
+ let m=j%5?.97:.69
+ dx=m*sin(a)**3
+ dy=m*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)+2.35)/16
+ dz=.13*sin(2*a);f=j%5?.13*R():.78;jitter=.027;break}
+ case 'planet':{
+ if(j%3){
+ let q=.43+.068*R(),h=2*R()-1
+ dx=q*Math.sqrt(1-h*h)*sin(a);dy=q*h;dz=q*Math.sqrt(1-h*h)*cos(a)
+ other=azure;f=R()
+ }else{
+ dx=.97*cos(a);dy=.18*sin(a);dz=.46*sin(a)
+ other=shellAmber;f=.92;delay+=.16
+ }
+ let x=dx;dx=x*.94-dy*.34;dy=dy*.94+x*.34;break}
+ case 'wings':{
+ let side=j%2?1:-1,k=R(),q=(j%5===0?.6:1),upper=j%7<4
+ if(upper){
+ dx=side*q*(.047+.83*sin(pi*k)**.73+.12*sin(2*pi*k))
+ dy=.05+q*(.74*sin(pi*k)-.32*sin(2*pi*k))-.106*k
+ }else{
+ dx=side*q*(.038+.617*sin(pi*k)**.73)
+ dy=-.04+q*(-.578*sin(pi*k)+.262*sin(2*pi*k))
+ }
+ dz=.23*Math.abs(dx);other=upper?mint:blush;f=j%5===0?.19:k
+ if(j%17===0){dx=side*(.011+.13*Math.max(0,k-.65)**.6);dy=k*.73-.29;dz=.06;c=shellAmber;other=shellPearl}
+ if(j%8===0){
+ let a0=R(),b0=R()<.5?.27:.66
+ dx=side*a0*(upper?.92:.67);dy=a0*(upper?b0:-b0);dz=.18*a0
+ c=iceBlue;other=shellPearl;f=.18
+ }
+ jitter=.027;delay+=.14*Math.abs(dx);break}
+ case 'star':{
+ let k=Math.floor(u*10),b=pi*k/5,m=k%2?.43:1,v=u*10-k
+ dx=sin(b)*m*(1-v)+sin(b+pi/5)*(1.43-m)*v
+ dy=cos(b)*m*(1-v)+cos(b+pi/5)*(1.43-m)*v
+ if(j%4===0){dx=.83*sin(a);dy=.83*cos(a);dz=.09*cos(3*a);c=blush}
+ break}
+ case 'fountain':{
+ let b=(R()-.5)*1.89,l=.4+1.36*R()
+ dx=l*sin(b);dy=l*cos(b);dz=.11*sin(a);life=.89+.7*R();delay=R()*.28;break}
+ default:{
+ let z=2*R()-1,m=(.836+.211*R())*(j%6===0?.46:j%4===0?.74:1)
+ let h=Math.sqrt(1-z*z)*m
+ dx=h*cos(a);dy=h*sin(a);dz=m*z*.69
+ f=j%6===0?.82:R()*.17
+ if(j%4===0){other=s.c===shellAmber?blush:iceBlue;f=.54}
+ jitter=.026
+ }}
+ if(shape&&R()<.155){
+ let alpha=R()*tau,mag=.35+.73*R()
+ dx=mag*cos(alpha);dy=mag*sin(alpha);dz=R()-.5
+ gravity=1.94+R()*2.06;life=1.11+R()*1.34;f=.32
+ delay+=R()*.21
+ }
+ dx+=jitter*(R()+R()-1);dy+=jitter*(R()+R()-1);dz+=jitter*(R()-.5)
+ // Transform from camera-aligned axes to the world, including shell depth.
+ attrs.position.push(r*dx,r*(dy*cos(.185)+dz*sin(.185)),r*(-dy*sin(.185)+dz*cos(.185)))
  attrs.launch.push(origin.x,origin.y,origin.z)
- attrs.velocity.push(dx*r,dy*r*(willow||fan?1:.91),dz*r)
- attrs.col.push(...c.map(v=>v*(.59+.55*R())))
- attrs.data.push(s.at+R()*.08,R(),life,s.style)
+ const energy=(shape?.91:1.26)*(.57+.85*R())
+ attrs.col.push(...c.map((v,i)=>energy*(v+(other[i]-v)*f)))
+ attrs.data.push(s.at+delay,R(),life,shape?1:0)
+ attrs.motion.push(grow,gravity)
  }
- const shared=Object.entries(attrs).map(([k,a])=>[k,new T.InstancedBufferAttribute(new Float32Array(a),k==='data'?4:3)])
- for(let dots of [false,true]){
- let geo=new T.InstancedBufferGeometry();geo.setAttribute('position',path);geo.instanceCount=count
- for(let [k,attr] of shared)geo.setAttribute(k,attr)
- let mesh=dots?new T.Points(geo,glintMat):new T.Line(geo,streamMat)
+ const geo=new T.BufferGeometry()
+ for(let [k,arr] of Object.entries(attrs))geo.setAttribute(k,new T.Float32BufferAttribute(arr,k==='data'?4:k==='motion'?2:3))
+ let mesh=new T.Points(geo,glintMat)
  mesh.frustumCulled=false;mesh.renderOrder=6;shellStage.add(mesh);s.nodes.push(mesh)
- }
  }
  }
  // Rasterize system calligraphy only to sample target coordinates. Each speck flies independently.
@@ -4079,14 +4124,14 @@ function setupMagic(){
  let flash=0,lit=[],tint=V()
  for(let s of shells){
  let t=age-s.at
- for(let o of s.nodes)o.visible=t>=0&&t<4.05
+ for(let o of s.nodes)o.visible=t>=0&&t<3.1
  if(t< -s.lead||t>4.03)continue
  let {x,y,z}=s.origin
  if(t<0){
- for(let j=0;j<98;j++){
- let f=1+(t-j*.0031)/s.lead;if(f<0)break
+ for(let j=0;j<16;j++){
+ let f=1+(t-j*.0068)/s.lead;if(f<0)break
  let Y=y-(1-f)*(y+8)*(1-.28*f)
- shine(x+sin(f*7)*.44,Y,z,j?.75:-4.8,(1-j/98)*.93,ivory)
+ shine(x+sin(f*7)*.44+sin(j*34)*j*.091,Y,z,j?.62:-3.3,(1-j/16)*.66,ivory)
  }
  continue
  }
