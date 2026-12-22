@@ -173,7 +173,7 @@ body.mixing .ui,body.mixing header{opacity:1!important}
  #invite .chart.new{grid-row:2}
  #invite #outside{grid-row:4}
 }
-</style><body>
+#invite .travelLinks{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;grid-column:2;grid-row:4}#invite .travelLinks #outside{margin:0}#invite .travelLinks a{color:#79361e;font-size:14px;letter-spacing:.06em;padding:6px 8px;text-underline-offset:4px}#invite .travelLinks a:hover{color:#ae6226}</style><body>
 <canvas id="world" aria-label="暮金学院 · 拖动环视，双指或滚轮缩放，双击复位"></canvas><div id="veil"></div>
 <div class="ui"><header><div class="row brand"><svg viewBox="0 0 48 58" style="stroke-width:1.2"><path d="M24 1v14M18 8h12M5 13l8 4 11-5 11 5 8-4v19Q42 46 24 56Q6 46 5 32Z M9 20l5 2 10-5 10 5 5-2v12Q38 44 24 51Q10 44 9 32Z"/><path d="M15 40l9-18 9 18m-18 0h6m6 0h6m-15-6h12M24 36v10M1 28l3 4m43-4-3 4"/></svg><div><b>AERWYN</b><small>魔法学院 · 暮金时刻</small></div></div>
 <div class="row"><button class="round" id="wand" title="手势魔法" aria-label="手势魔法" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 20 15 8l2 2L5 22Zm9-9 2 2M7 3v6M4 6h6m9-5v6m-3-3h6m-3 10v6m-3-3h6"/></svg></button><button class="round" id="mixer" aria-controls="mixPanel" aria-expanded="false" aria-label="声音设置" title="声音设置"><svg viewBox="0 0 24 24"><path d="M5 3v10m0 4v4M12 3v4m0 4v10M19 3v8m0 4v6"/><circle cx="5" cy="15" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="19" cy="13" r="2"/></svg></button><button class="round" id="audio"></button><button class="round" id="pause"></button><button class="round" id="full"></button></div></header>
@@ -220,7 +220,7 @@ body.mixing .ui,body.mixing header{opacity:1!important}
 <img alt="" id="atlas" width="2172" height="724">
 <div class="stops"><button data-place="1"><span>圣诞大礼堂</span></button><button data-place="2"><span>星轨藏书阁</span></button><button data-place="3"><span>炉火休息室</span></button></div>
 </div>
-<button id="outside">返回学院庭院</button>
+<div class="travelLinks"><button id="outside">返回学院庭院</button><a href="./express/?from=forest">乘坐艾尔温特快</a></div>
 <button id="replay">重看猫头鹰送信</button></article></dialog>
 <div id="entry" role="status"></div>
 <aside id="mixPanel" hidden aria-label="声音设置">
