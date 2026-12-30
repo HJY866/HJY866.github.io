@@ -1,0 +1,11 @@
+AERWYN EXPRESS | Winter crossing
+Art-directed terrain derived from Mapzen Terrarium, Swiss Alps (12/2132–2139/1453–1459).
+Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers.
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Rock Face 03 and Stone Wall 02 material maps from Poly Haven (CC0)
+https://polyhaven.com/a/rock_face_03
+https://polyhaven.com/a/stone_wall_02
+Fir Tree 01 (CC0), Poly Haven, https://polyhaven.com/a/fir_tree_01. Three LOD2 variants converted from the Blender file, plus twig, opacity and bark textures.
+Boarding score: Platform Nocturne, an original instrumental made with OpenAI Sound for Aerwyn Express.
